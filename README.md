@@ -15,3 +15,14 @@ There's no AI inside this page, so it costs nothing to run and has no keys to st
 
 ## Saved sessions
 Saved in the browser you use, on that device only. Use "Download session" to keep a copy.
+
+## Install it as an app
+- **PC (Chrome or Edge):** open the site and click **Install app** at the top, or the install icon in the address bar.
+- **Android (Chrome):** menu (⋮) → **Add to Home screen** / **Install app**.
+- **iPhone (Safari):** Share → **Add to Home Screen**.
+The round-table icon comes from the `icons` folder.
+
+## What's in here
+- `index.html`: the app
+- `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable
+- `make-passkey.html`: makes a new passkey code

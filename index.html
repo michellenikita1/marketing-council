@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marketing Council</title>
-<meta name="claude:search" content="A playful marketing council app: type one idea, answer a short interview, and a hand-picked team of famous marketers debates it, shows where they disagree and helps you choose a direction. Ends with a ready-to-copy hand-off prompt for a day-by-day plan. Dusty pastel colours on cream, with a round table of twelve seats. Also known as a marketing advisory board, idea debate tool or decision council.">
+<meta name="claude:search" content="A playful marketing council app: type one idea, answer a short interview, and a hand-picked team of famous marketers debates it, shows where they disagree and helps you choose a direction. Ends with a ready-to-copy hand-off prompt for a day-by-day plan. Includes a reference tab on each marketer with one-on-one questions, objection buttons to correct misunderstandings, and a phrasing coach. Dusty pastel colours on cream, with a round table of twelve seats. Also known as a marketing advisory board, idea debate tool or decision council.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a895c2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +33,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:2px
 .top{background:var(--purple);color:#2b2232}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
 .brand{font:600 20px Fredoka,sans-serif}.top button{background:#fffaf2cc;color:#2b2232;padding:8px 16px}
 </style>
-<header class="top"><div class="wrap"><div class="brand">The Marketing Council</div><div class="row"><button id="navNew">New session</button><button id="navPast">Past sessions</button></div></div></header>
+<header class="top"><div class="wrap"><div class="brand">The Marketing Council</div><div class="row"><button id="navNew">New session</button><button id="navRef">Meet the council</button><button id="navPast">Past sessions</button><button id="install" class="hide">Install app</button></div></div></header>
 
 <style>
 #lock{min-height:70vh;display:grid;place-items:center;background:var(--pink)}#lock .box{background:var(--card);border-radius:28px;padding:32px;max-width:420px;width:100%}
@@ -49,7 +53,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:2px
 <label for="q" class="soft">What are we debating?</label>
 <textarea id="q" placeholder="e.g. I want to run a gift-with-purchase on our bestseller in March to win back lapsed salons"></textarea>
 <div id="depthBox" class="hide"><div class="pills" id="depth" role="group" aria-label="How deep should they go?"></div><p class="soft" id="depthNote"></p></div>
-<div class="row"><button class="go" id="go">Convene the council</button></div>
+<div class="row"><button class="go" id="go">Convene the council</button><button id="sharpen">Sharpen my question</button></div>
+<div id="coachPre" class="coach hide"></div>
 </div>
 <svg id="table" viewBox="0 0 400 400" role="img" aria-label="Round table with twelve marketer seats"></svg>
 </div></div></section>
@@ -103,6 +108,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:2px
 <div class="row"><button id="pTwo">Two strongest opposite views</button><button id="pBudget">What fits a tight budget?</button><button id="pFail">How could this flop?</button></div>
 <div class="row"><select id="addWho" aria-label="Bring someone new in"></select><button id="addGo">Bring them in</button></div>
 <div class="row"><input id="fu" placeholder="Ask the council anything…" aria-label="Follow-up question"><button id="fuGo">Ask</button></div>
+<div class="row"><input id="objAll" placeholder="Object: what did they misunderstand? e.g. Our buyers are salons, not consumers" aria-label="Objection"><button id="objAllGo" class="obj" style="margin:0">Object!</button></div>
 <pre id="pushPrompt" class="hide"></pre><div class="row hide" id="pushCopyRow"><button class="go" data-copy="pushPrompt">Copy prompt</button><span class="soft">Paste it into the same Claude chat.</span></div>
 </div>
 <div id="rounds"></div>
@@ -119,7 +125,20 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:2px
 </div>
 <div><pre id="handoff"></pre><div class="row"><button class="go" data-copy="handoff">Copy hand-off prompt</button><button id="copyAll">Copy whole session</button><button id="dlAll" class="hide">Download session</button></div>
 <p class="soft">Paste it into Claude Code, where the Marketing Skills pack is installed.</p></div></div>
+<div class="row" style="margin-top:24px"><button id="review">Review how I asked</button><span class="soft">Tips to phrase your questions like a pro next time.</span></div>
+<div id="coachPost" class="coach hide"></div>
 </div></section>
+
+<style>
+.coach{background:#fffaf2;color:#2b2232;border-radius:20px;padding:18px;margin-top:16px}.coach .sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0;font-size:15px}.coach .sw div{background:#f3e6cf;border-radius:12px;padding:8px 10px}.coach .sw div+div{background:#e5ddf0}.coach pre{background:#fff;color:#2b2232}
+#decide .coach{background:var(--card);color:var(--ink);border:2px solid var(--line)}#decide .coach .sw div{background:var(--bg)}#decide .coach pre{background:var(--bg);color:var(--ink)}
+.obj{background:transparent;border:2px solid var(--pink);padding:6px 14px;min-height:36px;font-size:14px;margin-top:10px}.objf{display:grid;gap:8px;margin-top:10px}.objf textarea{min-height:70px}
+.rev{font-size:13px;background:var(--yellow);color:#2b2232;border-radius:999px;padding:2px 10px;margin-left:6px}
+.refg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+.ref{background:var(--card);border-radius:24px;padding:20px;border-top:12px solid var(--c);display:flex;flex-direction:column;gap:8px}.ref ul{margin:0;padding-left:20px}.ref .lbl{font-weight:700;margin-top:6px}
+.ref details{background:var(--bg);border-radius:16px;padding:10px 14px;margin-top:8px}.ref summary{cursor:pointer;font-weight:700;min-height:28px}.ref .ans{margin-top:10px}.ref .ans p{margin:.4em 0}
+</style>
+<section id="refSec" class="hide"><div class="wrap stage"><h2>Meet the council</h2><p class="soft">Who they are, what they believe and what to bring them. Each voice is a simulation built from their published work, not the real person.</p><div class="refg" id="refGrid"></div></div></section>
 
 <style>.past{display:grid;gap:10px;margin-top:16px}.past button{text-align:left;border-radius:18px;background:var(--card);border:2px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}</style>
 <section id="pastSec" class="hide"><div class="wrap stage"><h2>Past sessions</h2><p class="soft" id="pastNote"></p><div class="past" id="pastList"></div></div></section>
@@ -145,6 +164,20 @@ const M=[
 {id:'handley',n:'Ann Handley',ini:'AN',c:'blue',book:'Everybody Writes',call:'Clear, human writing',bt:'Will cut your adjectives. All of them. Kindly.',lens:'Clear, useful, empathetic writing; voice and tone; put the reader first; a strong point of view; editing hard; content worth subscribing to.',kw:['write','writing','newsletter','blog','tone','voice','content','article','story','caption','education']},
 {id:'sharp',n:'Byron Sharp',ini:'BS',c:'orange',book:'How Brands Grow',call:'Reaching new people, not just fans',bt:'Says stop obsessing over loyalists and go find new buyers. Loyalists, look away.',lens:'Brands grow by penetration, reaching all category buyers; mental and physical availability; distinctive brand assets; loyalty is mostly a result of size; broad reach over narrow targeting.',kw:['grow','growth','reach','new customers','loyalty','retention','distribution','store','stores','stockist','availability','retail','penetration','salons','accounts','listing']}
 ];
+const X={
+hormozi:{bio:'Entrepreneur and investor who built and sold service businesses, now runs Acquisition.com. Writes and teaches about offers, leads and scaling small businesses.',ideas:['The value equation: raise the dream outcome and the odds of success; cut the wait and the effort','Grand Slam Offer: stack bonuses, guarantees, scarcity and urgency until saying no feels silly','Charge on value, not cost; then make the offer worth far more than the price','The core four ways to get leads: warm outreach, content, cold outreach, paid ads'],read:'$100M Offers; $100M Leads',bring:'A promo mechanic, a price change, a bundle or kit, a guarantee, a trade deal',watch:'Built on direct-to-customer and service businesses. Aggressive bonus-stacking can clash with premium brand rules and trade pricing.'},
+brunson:{bio:'Co-founder of ClickFunnels. Known for turning online marketing into step-by-step funnels and launches.',ideas:['The value ladder: a small first yes, then bigger offers','Hook, story, offer: grab attention, build belief with a story, then sell','Every funnel step has one job and one call to action','The “Dream 100”: work your way into audiences that already exist'],read:'DotCom Secrets; Expert Secrets; Traffic Secrets',bring:'A launch sequence, an event sign-up, a lead magnet, a webinar, an email flow',watch:'Online-funnel heavy and can feel salesy. Less useful for in-store or rep-led selling.'},
+godin:{bio:'Author, speaker and former Yahoo vice president of direct marketing. One of the most-read marketing thinkers of the last 25 years.',ideas:['Be remarkable (a purple cow) or be invisible','Serve the smallest viable audience instead of everyone','Permission marketing: earn attention people want to give','“People like us do things like this”: marketing changes culture, one group at a time'],read:'Purple Cow; Permission Marketing; Tribes; This Is Marketing',bring:'Brand identity, standing out in a crowded shelf, community and loyalty ideas',watch:'Light on numbers and short-term sales tactics. Big on why, lighter on how much.'},
+schwartz:{bio:'Mid-1900s American direct-response copywriter. His one major book is still one of the most respected copywriting texts.',ideas:['Five levels of awareness: unaware, problem-aware, solution-aware, product-aware, most aware','Market sophistication: the more claims buyers have heard, the sharper your angle must be','You can’t create desire, only channel desire that already exists','Match the first line of your message to what the buyer already knows'],read:'Breakthrough Advertising',bring:'A new product launch, education campaigns, a message that isn’t landing',watch:'Written for print mail-order ads and quite dense. Needs translating for social media.'},
+ogilvy:{bio:'Founder of the agency Ogilvy & Mather, often called the father of advertising. Famous for research-led, fact-filled ads.',ideas:['Research before you write a word','Find the big idea; most ads have none','The headline does most of the work, so make it promise a benefit','Specific facts sell better than adjectives; build a consistent brand image'],read:'Confessions of an Advertising Man; Ogilvy on Advertising',bring:'Headlines, taglines, posters, ad layouts, campaign big ideas',watch:'From the mass-media era with big budgets. Some rules need adapting for short-form video.'},
+dunford:{bio:'Positioning consultant and former tech executive who has helped hundreds of companies explain why they are different.',ideas:['Start with the competitive alternatives: what buyers would do if you didn’t exist','List your unique attributes, then the value they enable','Find the customers who care most about that value','Choose the market category that makes your value obvious'],read:'Obviously Awesome; Sales Pitch',bring:'Positioning against competitors, premium versus cheaper rivals, a new category or range',watch:'Roots in B2B tech. Strategic work that takes time, not a quick promo tactic.'},
+halbert:{bio:'American direct-response copywriter known for some of the most-mailed sales letters ever. His letters to his son became a classic.',ideas:['The best advantage is a starving crowd: find buyers who already want it','Write like a person talking to one person','Grab attention, then interest, desire and action','Test everything and let the results decide'],read:'The Boron Letters',bring:'Sales emails, WhatsApp messages, newsletters, rep scripts, letters to accounts',watch:'Old-school hard sell. The tone can feel pushy for a premium professional brand.'},
+garyvee:{bio:'Entrepreneur who grew his family’s wine business with online video, then built VaynerMedia, a social-first agency.',ideas:['Attention is the asset: go where people’s eyes are now','Document, don’t create: share what you’re already doing','Make content native to each platform, in volume, with patience','Jab, jab, jab, right hook: give value several times before you ask'],read:'Jab, Jab, Jab, Right Hook; Crushing It!; Day Trading Attention',bring:'Instagram and TikTok plans, reels ideas, influencer and stylist content',watch:'Volume takes time and people. A small team can burn out trying to keep up.'},
+hopkins:{bio:'Early-1900s advertising pioneer who insisted ads be measured like salesmen. His short book still shapes direct marketing.',ideas:['Advertising is salesmanship in print, so judge it by sales','Test small before going big','Track every result with coupons, codes or keys','Free samples let the product sell itself; be specific, never vague'],read:'Scientific Advertising; My Life in Advertising',bring:'Sampling plans, testers, vouchers, A/B tests, measuring what worked',watch:'Needs tracking you may not have, and can undervalue brand building.'},
+sutherland:{bio:'Vice chairman of Ogilvy in the UK and a popular speaker on behavioural science and why people buy illogically.',ideas:['Psycho-logic: people make sense, just not always logical sense','Perceived value can matter more than real value','Costly signals (effort, ritual, packaging) build trust','A small, odd change can beat a big, expensive logical one'],read:'Alchemy',bring:'Gifts with purchase, events, packaging, the in-salon experience, odd ideas',watch:'Brilliant ideas still need testing, and they can be hard to sell to a boss who wants logic.'},
+handley:{bio:'Writer and chief content officer at MarketingProfs. Champions clear, human, useful marketing writing.',ideas:['Everybody writes: every word a brand puts out is marketing','Put the reader first: what is in it for them?','Find your voice and keep it consistent','Write badly first, then edit hard'],read:'Everybody Writes',bring:'Newsletters, captions, education copy, product descriptions, tone of voice',watch:'Writing-focused. Less help on pricing, offers or distribution.'},
+sharp:{bio:'Professor of marketing science at the Ehrenberg-Bass Institute in Australia. Known for evidence-based rules of how brands grow.',ideas:['Brands grow mainly by reaching more buyers (penetration), not by more loyalty','Build mental availability (easy to think of) and physical availability (easy to buy)','Use distinctive brand assets consistently','Reach all category buyers, including light and occasional ones'],read:'How Brands Grow (parts 1 and 2)',bring:'Growth targets, new stockists, distribution, reach versus retention questions',watch:'Based on big-brand data, and reach costs money. Can sound like it’s against all targeting.'}
+};
 const byId=Object.fromEntries(M.map(m=>[m.id,m]));
 const CV=c=>`var(--${c})`;
 const IVQ=[
@@ -163,11 +196,11 @@ const DEPTH=[{k:'quick',l:'Quick chat',d:'Fast and light. Good for a headline or
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
-const fresh=()=>({id:'s'+Date.now().toString(36),created:Date.now(),title:'',question:'',depth:'default',qs:[],answers:[],qi:0,team:[],why:{},tension:'',debate:null,rounds:[],dWho:'',dTwist:'',dNotes:'',stage:'home'});
+const fresh=()=>({id:'s'+Date.now().toString(36),created:Date.now(),title:'',question:'',depth:'default',qs:[],answers:[],qi:0,team:[],why:{},tension:'',debate:null,rounds:[],dWho:'',dTwist:'',dNotes:'',corrections:[],asks:[],stage:'home'});
 let S=fresh(),sample=null,db=null,uid=null,busy=false;
 const AI=MODE==='claude';
 
-function show(id){for(const s of['lock','home','interview','team','debate','decide','pastSec'])$(s).classList.toggle('hide',s!==id);if(id!=='pastSec'&&id!=='lock')S.stage=id;scrollTo(0,0)}
+function show(id){for(const s of['lock','home','interview','team','debate','decide','pastSec','refSec'])$(s).classList.toggle('hide',s!==id);if(!['pastSec','lock','refSec'].includes(id))S.stage=id;scrollTo(0,0)}
 
 /* ---------- table picture ---------- */
 function drawTable(sel){const svg=$('table');const on=new Set(sel||[]);let h='<circle cx="200" cy="200" r="112" fill="var(--card)" stroke="#2b223233" stroke-width="3"/><text x="200" y="194" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#2b2232">The</text><text x="200" y="220" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#2b2232">Council</text>';
@@ -178,7 +211,7 @@ function drawDepth(){$('depth').innerHTML=DEPTH.map(d=>`<button data-k="${d.k}" 
 $('depth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.depth=b.dataset.k;drawDepth()});
 
 /* ---------- brief ---------- */
-function brief(){let t=`THE IDEA / QUESTION\n${S.question}\n\nINTERVIEW`;S.qs.forEach((q,i)=>{t+=`\nQ: ${q.q}\nA: ${(S.answers[i]||'').trim()||'(skipped)'}`});return t}
+function brief(){let t=`THE IDEA / QUESTION\n${S.question}\n\nINTERVIEW`;S.qs.forEach((q,i)=>{t+=`\nQ: ${q.q}\nA: ${(S.answers[i]||'').trim()||'(skipped)'}`});if((S.corrections||[]).length)t+=`\n\nCORRECTIONS FROM ME (these are facts; they override anything said earlier)\n`+S.corrections.map(c=>'- '+c).join('\n');return t}
 const teamLines=ids=>ids.map(id=>{const m=byId[id];return `- ${m.n} (${m.book}): ${m.lens}`}).join('\n');
 const names=ids=>ids.map(id=>byId[id].n).join(', ');
 const RULES='Each voice is a simulation built from that marketer\'s published work (books, frameworks, talks); it is not them. Never invent quotes or put exact words in their mouths. Ground every point in the brief below; no generic advice. Use South African English and Rand (R) where money comes up.';
@@ -236,7 +269,7 @@ $('aiDebate').innerHTML='';busy=true;const stop=loader($('aiDebate'));
 try{const r=await ask(`${RULES}\n\nRun a marketing council session. The council:\n${teamLines(S.team)}\n\n${brief()}\n\nFor each council member give: their verdict in under 12 words, their take in 3 to 5 sentences reasoning the way their published work does, the one concrete first move they'd make this week, and the risk they'd worry about. Then the 2 or 3 biggest disagreements between named members, each side's argument in 1 to 2 sentences. Then one sentence on what they all agree on. Then which member's direction best fits a small team on a tight budget, and why.\n\nReturn JSON: {"takes":[{"id":"","headline":"","take":"","firstMove":"","risk":""}],"clash":[{"a":"","b":"","topic":"","aSays":"","bSays":""}],"common":"","budgetPick":{"id":"","why":""}} using these ids: ${S.team.join(', ')}`,true);
 S.debate=r;drawDebate();save()}catch(e){aiErr(e)}finally{stop();busy=false}}
 function drawDebate(){const d=S.debate;if(!d)return;const nm=id=>byId[id]?byId[id].n:id;
-let h='<div class="takes">'+(d.takes||[]).filter(t=>byId[t.id]).map(t=>{const m=byId[t.id];return `<div class="take" style="--c:${CV(m.c)}"><div class="row"><span class="av" style="background:${CV(m.c)}">${m.ini}</span><b>${m.n}</b></div><h3>${esc(t.headline)}</h3><p>${esc(t.take)}</p><div class="lbl">First move</div><div>${esc(t.firstMove)}</div><div class="lbl">Worried about</div><div>${esc(t.risk)}</div></div>`}).join('')+'</div>';
+let h='<div class="takes">'+(d.takes||[]).filter(t=>byId[t.id]).map(t=>{const m=byId[t.id];return `<div class="take" style="--c:${CV(m.c)}"><div class="row"><span class="av" style="background:${CV(m.c)}">${m.ini}</span><b>${m.n}</b>${t.revised?'<span class="rev">Corrected</span>':''}</div><h3>${esc(t.headline)}</h3><p>${esc(t.take)}</p><div class="lbl">First move</div><div>${esc(t.firstMove)}</div><div class="lbl">Worried about</div><div>${esc(t.risk)}</div><button class="obj" data-obj="take:${t.id}">Object! They got something wrong</button></div>`}).join('')+'</div>';
 if((d.clash||[]).length)h+='<div class="clash"><h3>Where they disagree</h3>'+d.clash.map(c=>`<b>${esc(c.topic)}</b><div class="vs"><div><b>${esc(nm(c.a))}</b><br>${esc(c.aSays)}</div><div><b>${esc(nm(c.b))}</b><br>${esc(c.bSays)}</div></div>`).join('')+'</div>';
 if(d.common)h+=`<div class="agree"><b>All agree:</b> ${esc(d.common)}</div>`;
 if(d.budgetPick&&d.budgetPick.id)h+=`<div class="agree" style="background:var(--yellow)"><b>Best fit for a tight budget: ${esc(nm(d.budgetPick.id))}.</b> ${esc(d.budgetPick.why)}</div>`;
@@ -246,7 +279,7 @@ async function round(label,instr){if(!AI){$('pushPrompt').textContent=instr+(lab
 if(busy)return;if(!S.debate){toast('Wait for the first round to finish.');return}busy=true;const stop=loader($('rounds'));
 try{const txt=await ask(`${RULES}\n\nThis is a follow-up in a marketing council session. The council: \n${teamLines(S.team)}\n\n${brief()}\n\n${digest()}\n\nNOW: ${instr}\n\nWrite in plain text, with no markdown, headings or bullet symbols. Short paragraphs. When a marketer speaks, start their paragraph with their name and a colon. End with one line starting "So what:" that sums up what this means for the decision.`,false);
 S.rounds.push({ask:label,text:txt});drawRounds();save()}catch(e){aiErr(e)}finally{stop();busy=false}}
-function drawRounds(){const host=$('rounds');host.innerHTML='';S.rounds.filter(r=>r.text).slice().reverse().forEach(r=>{const d=document.createElement('div');d.className='round';const a=document.createElement('div');a.className='ask';a.textContent=r.ask;d.appendChild(a);r.text.split(/\n\s*\n|\n(?=[A-Z][\w .'’-]{2,30}:)/).forEach(p=>{p=p.trim();if(!p)return;const e=document.createElement('p');const m=p.match(/^([A-Z][\w .'’-]{2,30}):\s*/);if(m){const b=document.createElement('b');b.textContent=m[1]+': ';e.appendChild(b);p=p.slice(m[0].length)}e.appendChild(document.createTextNode(p));d.appendChild(e)});host.appendChild(d)})}
+function drawRounds(){const host=$('rounds');host.innerHTML='';S.rounds.map((r,i)=>[r,i]).filter(([r])=>r.text).reverse().forEach(([r,ri])=>{const d=document.createElement('div');d.className='round';const a=document.createElement('div');a.className='ask';a.textContent=r.ask;d.appendChild(a);r.text.split(/\n\s*\n|\n(?=[A-Z][\w .'’-]{2,30}:)/).forEach(p=>{p=p.trim();if(!p)return;const e=document.createElement('p');const m=p.match(/^([A-Z][\w .'’-]{2,30}):\s*/);if(m){const b=document.createElement('b');b.textContent=m[1]+': ';e.appendChild(b);p=p.slice(m[0].length)}e.appendChild(document.createTextNode(p));d.appendChild(e)});const ob=document.createElement('button');ob.className='obj';ob.dataset.obj='round:'+ri;ob.textContent='Object! That’s not right';d.appendChild(ob);host.appendChild(d)})}
 $('atkGo').addEventListener('click',()=>{const a=$('atkA').value,b=$('atkB').value;if(a===b){toast('Self-attack is a therapy session, not a debate. Pick two people.');return}const A=byId[a].n,B=byId[b].n;round(`${A} attacks ${B}`,`${A}, attack ${B}'s plan for this brief. ${B}, defend it. Then tell me what I'd gain and lose with each.`)});
 $('pTwo').addEventListener('click',()=>round('The two strongest opposite views','Where do you disagree the most? Show me the two strongest opposite views, what each one would risk, and which one fits a small team with no big ad budget.'));
 $('pBudget').addEventListener('click',()=>round('What fits a tight budget?','Assume almost no ad budget and limited time. Which direction still works, what gets cut, and what is the cheapest test I can run this week?'));
@@ -286,6 +319,57 @@ $('pastList').addEventListener('click',e=>{const b=e.target.closest('button[data
 function resume(){$('q').value=S.question;const st=S.stage;if(st==='interview'&&S.qs.length){show('interview');drawQ()}else if(st==='team'){drawTeam();show('team')}else if(st==='debate'){runDebate()}else if(st==='decide'){runDebate();$('toDecide').click()}else{drawTable(S.team);show('home')}}
 $('navNew').addEventListener('click',()=>{if(!unlocked)return;S=fresh();$('q').value='';drawTable();if(AI)drawDepth();show('home')});
 
+/* ---------- objections ---------- */
+function ghPrompt(t){$('pushPrompt').textContent=t;$('pushPrompt').classList.remove('hide');$('pushCopyRow').classList.remove('hide');$('pushPrompt').scrollIntoView({block:'nearest'})}
+function objectAll(txt){S.corrections.push(txt);save();const ins=`I object: you misunderstood something. ${txt}\nTreat this as fact. Each council member: say what changes in your advice because of it, then give your updated recommendation.`;if(!AI){ghPrompt(ins+'\nStay specific to my brief from earlier.');return}round('Objection: '+txt,ins)}
+$('objAllGo').addEventListener('click',()=>{const v=$('objAll').value.trim();if(!v)return;$('objAll').value='';objectAll(v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-obj]');if(!b)return;if(b.nextElementSibling&&b.nextElementSibling.classList.contains('objf')){b.nextElementSibling.querySelector('textarea').focus();return}
+const f=document.createElement('div');f.className='objf';f.innerHTML='<textarea aria-label="What did they get wrong?" placeholder="What did they get wrong, and what is actually true?"></textarea><div class="row"><button class="go">Send objection</button><button>Never mind</button></div>';b.after(f);const ta=f.querySelector('textarea');ta.focus();
+const [send,cancel]=f.querySelectorAll('button');cancel.onclick=()=>f.remove();send.onclick=()=>{const v=ta.value.trim();if(!v)return;f.remove();handleObj(b.dataset.obj,v)}});
+async function handleObj(key,txt){const [kind,id]=key.split(':');
+if(kind==='round'){const r=S.rounds[+id];S.corrections.push(txt);save();round(`Objection on “${r.ask}”`,`I object to part of your answer to "${r.ask}". ${txt}\nTreat this as fact. Correct the misunderstanding, say plainly what changes, and give the updated advice.`);return}
+if(kind==='ask'){S.corrections.push(txt);askDirect(id,`I object to your last answer: ${txt}\nTreat this as fact and give me your corrected advice.`);return}
+if(kind==='take'){S.corrections.push(txt);const m=byId[id];if(busy)return;busy=true;const stop=loader($('aiDebate'));
+try{const r=await ask(`${RULES}\n\nIn a marketing council session, ${m.n} (lens: ${m.lens}) gave this take:\n${JSON.stringify((S.debate.takes||[]).find(t=>t.id===id))}\n\nThe person objects: "${txt}". Treat their objection as fact. Redo ${m.n}'s take with the misunderstanding fixed.\n\n${brief()}\n\nReturn JSON: {"headline":"under 12 words","take":"3 to 5 sentences","firstMove":"","risk":"","changed":"one sentence on what changed"}`,true);
+const i=S.debate.takes.findIndex(t=>t.id===id);S.debate.takes[i]={id,...r,take:(r.take||'')+(r.changed?` (What changed: ${r.changed})`:''),revised:true};drawDebate();save();toast('Corrected. Everyone else will see your correction too.')}catch(e){aiErr(e)}finally{stop();busy=false}}}
+
+/* ---------- reference + ask directly ---------- */
+function drawRef(){$('refGrid').innerHTML=M.map(m=>{const x=X[m.id];return `<article class="ref" style="--c:${CV(m.c)}"><div class="row"><span class="av" style="background:${CV(m.c)}">${m.ini}</span><div><h3 style="margin:0">${m.n}</h3><span class="soft">${m.book}</span></div></div>
+<p style="margin:0">${x.bio}</p><div class="lbl">Big ideas</div><ul>${x.ideas.map(i=>`<li>${i}</li>`).join('')}</ul><div class="lbl">Read</div><div>${x.read}</div><div class="lbl">Bring them</div><div>${x.bring}</div><div class="lbl">Watch out</div><div>${x.watch}</div><div class="bt soft" style="font-style:italic">${m.bt}</div>
+<details><summary>Ask ${m.n.split(' ')[0]} a question</summary><textarea id="aq-${m.id}" rows="3" placeholder="e.g. How would you price a salon-only kit?"></textarea><label class="soft" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="ab-${m.id}" style="width:auto"> Use my current session brief</label><div class="row" style="margin-top:8px"><button class="go" data-ask="${m.id}">Ask</button></div><div class="ans" id="aa-${m.id}"></div></details></article>`}).join('')}
+$('navRef').addEventListener('click',()=>{if(!unlocked)return;if(!$('refGrid').children.length)drawRef();show('refSec')});
+$('refGrid').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(!b)return;const id=b.dataset.ask,q=$('aq-'+id).value.trim();if(!q){toast('Ask them something first.');return}askDirect(id,q)});
+async function askDirect(id,q){const m=byId[id],x=X[id],useB=$('ab-'+id)?.checked&&S.question,host=$('aa-'+id);
+const p=`${RULES}\n\nAnswer as a simulation of ${m.n}'s thinking, based only on their published work (${x.read}). Their lens: ${m.lens}\nSpeak in first person in their style of thinking, but don't claim to be the real person and don't quote them.\n${useB?'\nCONTEXT\n'+brief()+'\n':''}${(S.asks||[]).filter(a=>a.id===id).slice(-3).map(a=>`\nEARLIER Q: ${a.q}\nEARLIER A: ${a.a.slice(0,800)}`).join('')}\n\nQUESTION: ${q}`;
+if(!AI){host.innerHTML='';const pre=document.createElement('pre');pre.id='ap-'+id;pre.textContent=p+'\n\nKeep it practical and end with one concrete next step.';host.appendChild(pre);const r=document.createElement('div');r.className='row';r.innerHTML=`<button class="go" data-copy="ap-${id}">Copy prompt</button><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>`;host.appendChild(r);return}
+if(busy)return;busy=true;const stop=loader(host);
+try{const a=await ask(p+'\n\nWrite in plain text with no markdown, in short paragraphs. End with one line starting "Try this:" with a concrete next step.',false);S.asks.push({id,q,a});save();
+const d=document.createElement('div');const qq=document.createElement('p');qq.innerHTML='<b>You:</b> ';qq.append(q);d.appendChild(qq);a.split(/\n\s*\n/).forEach(t=>{t=t.trim();if(!t)return;const pe=document.createElement('p');pe.textContent=t;d.appendChild(pe)});const ob=document.createElement('button');ob.className='obj';ob.dataset.obj='ask:'+id;ob.textContent='Object! That’s not right';d.appendChild(ob);host.prepend(d);$('aq-'+id).value=''}catch(e){aiErr(e)}finally{stop();busy=false}}
+
+/* ---------- phrasing coach ---------- */
+const COACH_RULES='You are a friendly marketing language coach. Keep the person\'s meaning and facts; never invent numbers or details (use [brackets] for missing ones). Suggest the precise terms marketing professionals use (for example "win back old salons" becomes "reactivate lapsed accounts"; "get more people to buy" becomes "increase penetration" or "grow trial"). Point out vague parts that would get generic advice. Use South African English. Keep humour light.';
+function coachHTML(r){let h=r.verdict||r.summary?`<p><b>${esc(r.verdict||r.summary)}</b></p>`:'';if((r.strengths||[]).length)h+='<p><b>What you did well:</b> '+r.strengths.map(esc).join(' · ')+'</p>';
+const sw=r.swaps||r.tips||[];if(sw.length)h+='<div class="sw"><b>You said</b><b>Try instead</b></div>'+sw.map(s=>`<div class="sw"><div>${esc(s.you)}</div><div>${esc(s.better)}<br><small>${esc(s.why)}</small></div></div>`).join('');
+if((r.missing||[]).length)h+='<p><b>Add for sharper advice:</b> '+r.missing.map(esc).join(' · ')+'</p>';if((r.terms||[]).length)h+='<p><b>Handy terms:</b></p><ul>'+r.terms.map(t=>`<li><b>${esc(t.term)}</b>: ${esc(t.meaning)}</li>`).join('')+'</ul>';return h}
+$('sharpen').addEventListener('click',async()=>{const q=$('q').value.trim(),box=$('coachPre');if(!q){toast('Type your question first.');return}box.classList.remove('hide');
+const p=`${COACH_RULES}\n\nReview how this question to a marketing council is phrased:\n"""${q}"""`;
+if(!AI){box.innerHTML='<p><b>Copy this into Claude for a phrasing review:</b></p><pre id="cpPre"></pre><div class="row"><button class="go" data-copy="cpPre">Copy prompt</button></div>';$('cpPre').textContent=p+'\n\nGive me: a one-line verdict, 3 to 5 swaps (what I said, the better term, why), what to add for sharper advice, and a rewritten version of my question.';return}
+if(busy)return;busy=true;box.innerHTML='';const stop=loader(box);
+try{const r=await ask(p+'\n\nReturn JSON: {"verdict":"one line","swaps":[{"you":"","better":"","why":""}],"missing":[""],"rewrite":"the full question, rewritten"}',true);box.innerHTML=coachHTML(r);
+if(r.rewrite){const pre=document.createElement('pre');pre.textContent=r.rewrite;box.appendChild(pre);const b=document.createElement('button');b.className='go';b.textContent='Use this version';b.onclick=()=>{$('q').value=r.rewrite;box.classList.add('hide');toast('Swapped in. Much sharper.')};box.appendChild(b)}}catch(e){aiErr(e)}finally{stop();busy=false}});
+$('review').addEventListener('click',async()=>{const box=$('coachPost');box.classList.remove('hide');
+const asked=[...S.rounds.map(r=>r.ask),...(S.asks||[]).map(a=>`(to ${byId[a.id]?.n}) ${a.q}`)];
+const p=`${COACH_RULES}\n\nReview how this person asked questions during a whole marketing council session, and help them phrase things better next time.\n\nOPENING QUESTION: ${S.question}\n\nINTERVIEW ANSWERS:\n${S.qs.map((q,i)=>`Q: ${q.q}\nA: ${S.answers[i]||'(skipped)'}`).join('\n')}\n\nFOLLOW-UPS AND DIRECT QUESTIONS:\n${asked.join('\n')||'(none)'}\n\nOBJECTIONS:\n${(S.corrections||[]).join('\n')||'(none)'}`;
+if(!AI){box.innerHTML='<p><b>Copy this into Claude for your session review:</b></p><pre id="cpPost"></pre><div class="row"><button class="go" data-copy="cpPost">Copy prompt</button></div>';$('cpPost').textContent=p+'\n\nGive me: a one-line summary, what I did well, 4 to 6 tips (what I said, a better way to phrase it, why), and 5 marketing terms I should start using, with plain meanings.';return}
+if(busy)return;busy=true;box.innerHTML='';const stop=loader(box);
+try{const r=await ask(p+'\n\nReturn JSON: {"summary":"one line","strengths":[""],"tips":[{"you":"","better":"","why":""}],"terms":[{"term":"","meaning":""}]}',true);box.innerHTML=coachHTML(r)}catch(e){aiErr(e)}finally{stop();busy=false}});
+
+/* ---------- icon + install ---------- */
+function drawIcon(n){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),k=n/256,cols=['#dfa27a','#e3c97f','#a895c2','#8da7c4','#d8a3a6'];
+g.fillStyle='#f7f0e4';g.beginPath();g.roundRect(0,0,n,n,56*k);g.fill();g.fillStyle='#3b3040';g.beginPath();g.arc(128*k,128*k,50*k,0,7);g.fill();
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2-Math.PI/2;g.fillStyle=cols[i%5];g.beginPath();g.arc((128+90*Math.cos(a))*k,(128+90*Math.sin(a))*k,19*k,0,7);g.fill();g.strokeStyle='#3b3040';g.lineWidth=3*k;g.stroke()}return c.toDataURL('image/png')}
+try{const l=document.createElement('link');l.rel='icon';l.href=drawIcon(64);document.head.appendChild(l)}catch{}
+
 /* ---------- lock (GitHub only) ---------- */
 let unlocked=AI;
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -296,8 +380,14 @@ drawTable();
 if(AI){$('depthBox').classList.remove('hide');drawDepth();show('home');
 const cl=self.claude;if(cl&&cl.use){cl.use('sample').then(s=>{sample=s;if(!s)toast('Live debates need this opened in Claude.')});cl.use('db').then(async d=>{db=d;if(!d)return;try{const u=await cl.use('user');uid=u?await u.id():null}catch{}})}
 else toast('Open this inside Claude to run live debates.');
+if(cl&&cl.use)cl.use('desktop').then(async d=>{if(!d)return;if(d.app){d.app.dock.setIcon(drawIcon(256)).catch(console.log);return}
+const offer=async st=>{const b=$('install');if(st==='available'||(st==='installed'&&d.install.open)){b.textContent=st==='available'?'Install app':'Open app';b.classList.remove('hide');b.onclick=()=>d.install[st==='available'?'request':'open']().then(r=>{if(r==='installed')toast('Installing. Look for the round-table icon.')},console.log)}else b.classList.add('hide')};
+try{offer(await d.install.state())}catch{}});
 const hot=self.claude?.hot;if(hot){hot.snapshot(()=>({S}));hot.ready(d=>{if(d&&d.S&&d.S.question){S={...fresh(),...d.S};resume()}})}}
-else{$('dlAll').classList.remove('hide');$('pushTitle').textContent='2. Push on the fights';let ok=false;try{ok=sessionStorage.getItem('mc.ok')==='1'}catch{}if(ok){unlocked=true;show('home')}else show('lock')}
+else{$('dlAll').classList.remove('hide');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').classList.remove('hide')});
+$('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').classList.add('hide')};$('pushTitle').textContent='2. Push on the fights';let ok=false;try{ok=sessionStorage.getItem('mc.ok')==='1'}catch{}if(ok){unlocked=true;show('home')}else show('lock')}
 }
 </script>
 </body>
